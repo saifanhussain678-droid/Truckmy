@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 // Lightweight, procedural highway environment; shared geometries and materials keep it mobile-friendly.
-export function createHighway(scene, {paint, weather, destination}) {
+export function createHighway(scene, {paint, weather='Clear', timeOfDay='Day', destination}) {
   scene.background = new THREE.Color('#a8d4ed');
-  scene.fog = new THREE.Fog('#d5e4dd', weather ? 190 : 270, weather ? 420 : 520);
-  scene.add(new THREE.HemisphereLight(0xdcefff, 0x8c7851, 1.8));
+  scene.fog = new THREE.Fog('#d5e4dd', weather === 'Fog' ? 40 : 190, weather === 'Fog' ? 150 : 420);
+  const ambient = new THREE.HemisphereLight(0xdcefff, 0x8c7851, 1.8);scene.add(ambient);
   const sun = new THREE.DirectionalLight(0xfff3d8, 2.0);
   sun.position.set(-60, 95, 35); scene.add(sun);
   // Gradient sky is fixed around the player, so daytime stays visible on long routes.
@@ -63,7 +63,7 @@ export function createHighway(scene, {paint, weather, destination}) {
   function sign(group,x,z){
     cube(group,.15,4,.15,'#a3a59a',x,2,z);
     const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#276047';ctx.fillRect(0,0,512,160);ctx.strokeStyle='#f5f2dd';ctx.lineWidth=6;ctx.strokeRect(7,7,498,146);ctx.fillStyle='#fffbed';ctx.font='bold 46px sans-serif';ctx.fillText(destination.toUpperCase().slice(0,15),26,70);ctx.font='28px sans-serif';ctx.fillText('NATIONAL HIGHWAY  →',26,122);
+    ctx.fillStyle='#276047';ctx.fillRect(0,0,512,160);ctx.strokeStyle='#f5f2dd';ctx.lineWidth=6;ctx.strokeRect(7,7,498,146);ctx.fillStyle='#fffbed';ctx.font='bold 46px sans-serif';ctx.fillText(destination.toUpperCase().slice(0,15),26,70);ctx.font='28px sans-serif';ctx.fillText('MOTORWAY  →',26,122);
     const texture=new THREE.CanvasTexture(canvas);const signMat=new THREE.MeshStandardMaterial({map:texture,roughness:1});
     const face=new THREE.Mesh(new THREE.PlaneGeometry(5,1.55),signMat);face.position.set(x,4.2,z+.1);group.add(face);
   }
@@ -78,20 +78,20 @@ export function createHighway(scene, {paint, weather, destination}) {
     }
     roadside.push(group);
   }
-  const truck=new THREE.Group();truck.position.x=-2.5;scene.add(truck);addShadow(truck,5,10);
+  const truck=new THREE.Group();truck.position.x=2.5;scene.add(truck);addShadow(truck,5,10);
   const part=(w,h,d,c,x,y,z,opts)=>cube(truck,w,h,d,c,x,y,z,opts);
   part(2.65,.5,7.8,'#252b28',0,.75,.1);part(2.7,2.4,2.2,paint,0,2.25,-2.55,{metalness:.12,roughness:.45});
-  part(2.5,2.25,5.05,'#153e5a',0,2.15,1.1);part(2.62,.18,5.1,'#c69b62',0,3.34,1.1);
+  part(2.5,2.55,5.05,'#d5d8d3',0,2.32,1.1);part(2.62,.18,5.1,'#c69b62',0,3.34,1.1);
   part(2.5,.20,5.0,'#244f68',0,3.45,1.1);part(2.4,.12,5,'#526d69',0,3.56,1.1);
   part(2.7,.28,5.15,'#263e4c',0,1.12,1.1);part(2.7,.12,5.15,'#d1b16c',0,1.65,1.1);part(2.7,.07,5.15,'#bd644a',0,2.92,1.1);
   for(let z=-.9;z<3.3;z+=.75){part(.12,2.08,.12,'#c3945a',-1.28,2.2,z);part(.12,2.08,.12,'#c3945a',1.28,2.2,z)}
-  for(let z=-.75;z<3.2;z+=.75){for(let x of [-1.34,1.34]){part(.04,.16,.32,'#e8ad55',x,2.48,z);part(.04,.14,.14,'#d96245',x,2.25,z);part(.04,.08,.45,'#78b3a3',x,1.87,z)}}
+  for(let x of [-1.34,1.34]){part(.04,.15,4.65,'#285c7f',x,2.35,1.1);part(.04,.06,4.65,'#deb573',x,2.05,1.1)}
   for(let x of [-1.34,1.34]){part(.12,.25,2.1,'#1b4659',x,1.18,-2.4);part(.08,.08,2.1,'#deb168',x,1.42,-2.4);part(.12,.75,.85,'#497c8b',x,2.55,-2.38);part(.06,.04,1.6,'#e3af65',x,1.95,-2.4);}
   part(2.2,.9,.05,'#779aa2',0,2.65,-3.68,{metalness:.25,roughness:.25});part(.06,.93,.08,'#d7ad68',0,2.65,-3.72);part(2.5,.3,.12,'#e7be6f',0,3.49,-3.67);part(2.8,.15,.5,'#236f73',0,3.62,-3.5);part(2.65,.08,.15,'#deb573',0,3.7,-3.68);
   part(2.7,.27,.18,'#ccc1a7',0,1.15,-3.75,{metalness:.7,roughness:.25});part(1.8,.5,.12,'#26312d',0,1.55,-3.72);for(let y=1.37;y<1.8;y+=.12)part(1.55,.025,.04,'#a2aaa2',0,y,-3.8);part(2.55,.22,.12,'#208b88',0,.91,-3.8);part(2.4,.05,.04,'#e4aa5b',0,.92,-3.88);
   for(let x of [-.95,.95]){part(.38,.2,.1,'#f6de9e',x,1.32,-3.8,{emissive:'#86652e',emissiveIntensity:.4});part(.45,.48,.1,'#1f2926',x*1.5,2.9,-2.7);part(.09,.65,.09,'#969d96',x*1.4,2.65,-2.7)}
   part(2.6,.34,.15,'#dbc497',0,1.1,3.7);part(2.4,.16,.12,'#d85e3b',0,1.54,3.7);
-  const tailCanvas=document.createElement('canvas');tailCanvas.width=512;tailCanvas.height=256;const tailCtx=tailCanvas.getContext('2d');tailCtx.fillStyle='#174b69';tailCtx.fillRect(0,0,512,256);tailCtx.strokeStyle='#f0bb58';tailCtx.lineWidth=15;tailCtx.strokeRect(10,10,492,236);tailCtx.fillStyle='#f7df9c';tailCtx.font='bold 56px sans-serif';tailCtx.textAlign='center';tailCtx.fillText('HORN OK',256,104);tailCtx.font='bold 43px sans-serif';tailCtx.fillText('PLEASE',256,165);tailCtx.fillStyle='#e7654b';tailCtx.fillRect(35,195,442,12);
+  const tailCanvas=document.createElement('canvas');tailCanvas.width=512;tailCanvas.height=256;const tailCtx=tailCanvas.getContext('2d');tailCtx.fillStyle='#174b69';tailCtx.fillRect(0,0,512,256);tailCtx.strokeStyle='#f0bb58';tailCtx.lineWidth=15;tailCtx.strokeRect(10,10,492,236);tailCtx.fillStyle='#f7df9c';tailCtx.font='bold 56px sans-serif';tailCtx.textAlign='center';tailCtx.fillText('EURO',256,104);tailCtx.font='bold 43px sans-serif';tailCtx.fillText('HAULAGE',256,165);tailCtx.fillStyle='#e7654b';tailCtx.fillRect(35,195,442,12);
   const tailTexture=new THREE.CanvasTexture(tailCanvas);tailTexture.colorSpace=THREE.SRGBColorSpace;const tail=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.18),new THREE.MeshStandardMaterial({map:tailTexture,roughness:.7}));tail.position.set(0,2.7,3.68);truck.add(tail);
   for(let x of [-1.05,1.05])part(.3,.18,.12,'#ba382e',x,1.32,3.78,{emissive:'#7b1d10',emissiveIntensity:.4});
   for(let x of [-1.24,1.24]){part(.11,.18,4.7,'#78918b',x,.62,.95);part(.12,.18,4.7,'#b7ad92',x,.85,.95)}
@@ -101,11 +101,27 @@ export function createHighway(scene, {paint, weather, destination}) {
     if(isTruck){cube(group,2.35,.7,5.8,'#303834',0,.75,0);cube(group,2.2,2.4,3.7,i%2?'#9b7251':'#859c93',0,2.2,1);cube(group,2.2,2,1.8,'#d5d3bb',0,1.9,-1.85);cube(group,2.1,.15,.1,'#e6be75',0,1.05,2.9)}
     else {cube(group,2.1,.7,4,i%2?'#e6e1d3':'#9a4d40',0,.9,0);cube(group,1.85,.75,2,'#727f7c',0,1.55,-.15);cube(group,1.8,.12,.1,'#b73e31',0,1.03,2.03)}
     for(let x of [-1.05,1.05])for(let z of [-1.2,1.25])wheel(group,x,z);
-    group.position.set(i%2?-2.5:-7,0,-55-i*40);scene.add(group);return group;
+    group.position.set(i%2?2.5:7,0,-55-i*40);scene.add(group);return group;
   }
-  return {truck,wheels,trafficVehicle,update(motion,speed){
-    markings.forEach(g=>{g.position.z+=motion;if(g.position.z>45)g.position.z-=408});
-    roadside.forEach(g=>{g.position.z+=motion;if(g.position.z>40)g.position.z-=416});
+  const headlights = new THREE.SpotLight(0xffedc8,0,75,Math.PI/5,.6,1);headlights.position.set(0,1.6,-3.7);headlights.target.position.set(0,.1,-30);truck.add(headlights,headlights.target);
+  let rain=null;
+  if(weather==='Rain'){
+    const positions=new Float32Array(1000*3);for(let i=0;i<1000;i++){positions[i*3]=(random()-.5)*60;positions[i*3+1]=random()*35;positions[i*3+2]=-random()*150+20}
+    const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xc8ddec,size:.13,transparent:true,opacity:.7,depthWrite:false}));scene.add(rain);
+  }
+  let elapsed=0,lightState=-1;
+  function lighting(night){
+    const n=Math.max(0,Math.min(1,night));ambient.intensity=1.8-n*1.35;sun.intensity=2-n*1.85;headlights.intensity=n*100;
+    sky.material.uniforms.top.value.set('#428cc5').lerp(new THREE.Color('#0d1831'),n);
+    sky.material.uniforms.bottom.value.set('#e4f0eb').lerp(new THREE.Color('#37485c'),n);
+    scene.fog.color.set('#d5e4dd').lerp(new THREE.Color('#28374b'),n);scene.background.copy(scene.fog.color);
+  }
+  lighting(timeOfDay==='Night'?1:0);
+  return {truck,wheels,trafficVehicle,update(motion,speed,dt){
+    elapsed+=dt;if(timeOfDay==='Cycle'){const phase=(1-Math.cos(elapsed*Math.PI*2/180))/2;if(Math.abs(phase-lightState)>.01){lighting(phase);lightState=phase}}
+    if(rain){const positions=rain.geometry.attributes.position;for(let i=0;i<positions.count;i++){let y=positions.getY(i)-dt*15;positions.setY(i,y<0?35:y)}positions.needsUpdate=true;}
+    markings.forEach(g=>{g.position.z+=motion;if(g.position.z>45)g.position.z-=408;if(g.position.z< -363)g.position.z+=408});
+    roadside.forEach(g=>{g.position.z+=motion;if(g.position.z>40)g.position.z-=416;if(g.position.z< -376)g.position.z+=416});
     wheels.forEach(w=>w.rotation.x-=speed*.012);
   }};
 }
