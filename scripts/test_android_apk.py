@@ -35,7 +35,10 @@ def find_text(needle, seconds=60):
                     if parent.get('clickable') == 'true' and usable(parent): return parent
                     parent = parents.get(parent)
         time.sleep(2)
-    raise RuntimeError('Could not find visible UI element: ' + needle)
+    visible = []
+    if root is not None:
+        visible = [(n.get('text', '') + ' ' + n.get('content-desc', '')).strip()[:70] for n in root.iter('node') if usable(n) and (n.get('text') or n.get('content-desc'))]
+    raise RuntimeError('Could not find visible UI element: ' + needle + ' | visible: ' + ' / '.join(visible)[:800])
 
 def tap(node):
     match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
@@ -49,6 +52,13 @@ def main():
     adb('logcat','-c')
     adb('shell','am','start','-n', PACKAGE + '/.MainActivity')
     tap(find_text('START YOUR JOURNEY'))
+    find_text('PLAN YOUR JOURNEY')
+    # On phones the delivery form sits below the map; scroll it into view first.
+    size = adb('shell', 'wm', 'size')
+    matches = re.findall(r'(\d+)x(\d+)', size)
+    if matches:
+        w,h=map(int,matches[-1])
+        for _ in range(2): adb('shell','input','swipe',str(w//2),str(int(h*.80)),str(w//2),str(int(h*.25)),'450')
     tap(find_text('START DELIVERY'))
     tap(find_text('START ENGINE'))
     find_text('STOP ENGINE')
