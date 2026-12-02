@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL shown by Vite. `npm run build` builds the web app, and `npm run preview` serves the production build. On the home screen, **Download Project** downloads source code, not an APK. The existing Android APK in `downloads` predates this European version and must be rebuilt to include these changes.
+Open the URL shown by Vite. `npm run build` builds the web app, and `npm run preview` serves the production build. The Android app locks to landscape; on mobile browsers, rotate the phone for the intended layout (a portrait fallback is available). On the home screen, **Download Project** downloads source code, not an APK. The existing Android APK in `downloads` predates this European version and must be rebuilt to include these changes.
 
 ## How to play
 

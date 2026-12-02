@@ -54,11 +54,14 @@ def main():
     tap(find_text('START YOUR JOURNEY'))
     find_text('PLAN YOUR JOURNEY')
     # On phones the delivery form sits below the map; scroll it into view first.
-    size = adb('shell', 'wm', 'size')
-    matches = re.findall(r'(\d+)x(\d+)', size)
-    if matches:
-        w,h=map(int,matches[-1])
-        for _ in range(2): adb('shell','input','swipe',str(w//2),str(int(h*.80)),str(w//2),str(int(h*.25)),'450')
+    root = hierarchy()
+    bounds = root.find('node').get('bounds', '') if root is not None and root.find('node') is not None else ''
+    m = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', bounds)
+    if not m: raise RuntimeError('Could not determine screen orientation')
+    x1,y1,x2,y2=map(int,m.groups())
+    w,h=x2-x1,y2-y1
+    if w <= h: raise RuntimeError('Expected landscape orientation')
+    for _ in range(2): adb('shell','input','swipe',str(x1+w//2),str(y1+int(h*.80)),str(x1+w//2),str(y1+int(h*.25)),'450')
     tap(find_text('START DELIVERY'))
     tap(find_text('START ENGINE'))
     find_text('STOP ENGINE')
