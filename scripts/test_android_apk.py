@@ -12,17 +12,30 @@ def hierarchy():
     try: return ET.fromstring(text[text.index('<?xml'):])
     except (ValueError, ET.ParseError): return None
 
+def usable(node):
+    match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
+    if not match: return False
+    x1,y1,x2,y2=map(int,match.groups())
+    return x2>x1 and y2>y1
+
 def find_text(needle, seconds=60):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         root = hierarchy()
         if root is not None:
+            parents = {child: parent for parent in root.iter() for child in parent}
             for node in root.iter('node'):
                 content = (node.get('text', '') + ' ' + node.get('content-desc', '')).casefold()
-                if needle.casefold() in content:
-                    return node
+                if needle.casefold() not in content: continue
+                if usable(node): return node
+                # WebView sometimes exposes text in a zero-size child of the actual button.
+                parent = parents.get(node)
+                for _ in range(3):
+                    if parent is None: break
+                    if parent.get('clickable') == 'true' and usable(parent): return parent
+                    parent = parents.get(parent)
         time.sleep(2)
-    raise RuntimeError('Could not find UI element: ' + needle)
+    raise RuntimeError('Could not find visible UI element: ' + needle)
 
 def tap(node):
     match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
