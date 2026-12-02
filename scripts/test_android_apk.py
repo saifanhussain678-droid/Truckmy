@@ -45,6 +45,7 @@ def tap(node):
     if not match: raise RuntimeError('UI element has no valid touch bounds')
     x1,y1,x2,y2=map(int,match.groups())
     if x1 >= x2 or y1 >= y2: raise RuntimeError('UI element has empty touch bounds')
+    print('::notice::Tap ' + (node.get('text') or node.get('content-desc') or node.get('class', ''))[:100] + ' ' + str((x1,y1,x2,y2)))
     adb('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2))
 
 def main():
@@ -77,5 +78,7 @@ def main():
 if __name__ == '__main__':
     try: main()
     except Exception as e:
+        runtime = adb('logcat','-d','-s','AndroidRuntime:E',check=False)
         print('::error::Android emulator test failed: ' + str(e))
+        if runtime.strip(): print('::error::AndroidRuntime: ' + runtime[-1500:].replace('\n',' | '))
         sys.exit(1)
