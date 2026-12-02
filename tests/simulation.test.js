@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSimulation,stepSimulation} from '../src/simulation.js';
+const controls = {engine:true, throttle:true, brake:false, gear:1, cargoTonnes:0};
+const base = {parking:false,retarder:0,cruise:false,target:50};
+const run=(s,input,assist,seconds)=>{for(let i=0;i<seconds*20;i++)stepSimulation(s,input,assist,.05)};
+test('cargo makes acceleration slower',()=>{const a=createSimulation(),b=createSimulation();run(a,controls,base,5);run(b,{...controls,cargoTonnes:25},base,5);assert.ok(a.speed>b.speed);assert.ok(b.speed>0)});
+test('parking brake prevents acceleration',()=>{const s=createSimulation();run(s,controls,{...base,parking:true},3);assert.equal(s.speed,0)});
+test('retarder slows truck and braking pressure increases',()=>{const s=createSimulation();s.speed=60;run(s,{...controls,throttle:false}, {...base,retarder:5},2);assert.ok(s.speed<50);stepSimulation(s,{...controls,throttle:false,brake:true},base,.05);assert.ok(s.brakePressure>0&&s.brakePressure<1)});
+test('cruise adds throttle when below target and reverse cannot progress jobs',()=>{const s=createSimulation();run(s,{...controls,throttle:false},{...base,cruise:true},3);assert.ok(s.speed>0);const before=s.progress;run(s,{...controls,gear:-1},base,2);assert.equal(s.progress,before);assert.ok(s.speed<=18)});
+test('no fuel means no power and energy only drains while moving',()=>{const s=createSimulation();s.fuel=0;run(s,controls,base,2);assert.equal(s.speed,0);assert.equal(s.energy,100);s.speed=20;run(s,controls,base,1);assert.ok(s.energy<100)});

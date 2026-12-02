@@ -69,7 +69,7 @@ export function createHighway(scene, {paint, weather='Clear', timeOfDay='Day', d
   }
   for(let i=0;i<26;i++){
     const group=new THREE.Group();group.position.z=-i*16;scene.add(group);post(group,-10.8,0);post(group,10.8,0);
-    if(i%2===0)tree(group,-17-(i%3)*3,-4,i%4===0);
+    if(i%2===0){cube(group,.14,.15,15,'#9fa9a3',-11.7,.85,-6);cube(group,.14,.15,15,'#9fa9a3',11.7,.85,-6);cube(group,.12,.85,.12,'#8b9792',-11.7,.42,-2);cube(group,.12,.85,.12,'#8b9792',11.7,.42,-2);tree(group,-17-(i%3)*3,-4,i%4===0);}
     if(i%3===0)tree(group,17+(i%4)*2,-2,i%2===0);
     if(i===5||i===18)sign(group,-15,-2);
     if(i===10||i===21){ // roadside dhaba shelter
@@ -105,11 +105,11 @@ export function createHighway(scene, {paint, weather='Clear', timeOfDay='Day', d
   }
   const headlights = new THREE.SpotLight(0xffedc8,0,75,Math.PI/5,.6,1);headlights.position.set(0,1.6,-3.7);headlights.target.position.set(0,.1,-30);truck.add(headlights,headlights.target);
   let rain=null;
-  if(weather==='Rain'){
+  if(weather==='Rain'||weather==='Auto'){
     const positions=new Float32Array(1000*3);for(let i=0;i<1000;i++){positions[i*3]=(random()-.5)*60;positions[i*3+1]=random()*35;positions[i*3+2]=-random()*150+20}
     const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xc8ddec,size:.13,transparent:true,opacity:.7,depthWrite:false}));scene.add(rain);
   }
-  let elapsed=0,lightState=-1;
+  let elapsed=0,lightState=-1,wetness=weather==='Rain'?1:0,fogAmount=weather==='Fog'?1:0;
   function lighting(night){
     const n=Math.max(0,Math.min(1,night));ambient.intensity=1.8-n*1.35;sun.intensity=2-n*1.85;headlights.intensity=n*100;
     sky.material.uniforms.top.value.set('#428cc5').lerp(new THREE.Color('#0d1831'),n);
@@ -117,9 +117,17 @@ export function createHighway(scene, {paint, weather='Clear', timeOfDay='Day', d
     scene.fog.color.set('#d5e4dd').lerp(new THREE.Color('#28374b'),n);scene.background.copy(scene.fog.color);
   }
   lighting(timeOfDay==='Night'?1:0);
-  return {truck,wheels,trafficVehicle,update(motion,speed,dt){
+  return {truck,wheels,trafficVehicle,weatherName(){return fogAmount>.45?'FOG':wetness>.3?'RAIN':'CLEAR'},update(motion,speed,dt){
     elapsed+=dt;if(timeOfDay==='Cycle'){const phase=(1-Math.cos(elapsed*Math.PI*2/180))/2;if(Math.abs(phase-lightState)>.01){lighting(phase);lightState=phase}}
-    if(rain){const positions=rain.geometry.attributes.position;for(let i=0;i<positions.count;i++){let y=positions.getY(i)-dt*15;positions.setY(i,y<0?35:y)}positions.needsUpdate=true;}
+    if(weather==='Auto'){
+      const phase=elapsed%120;
+      const targetRain=phase<20?0:phase<35?(phase-20)/15:phase<60?1:phase<75?1-(phase-60)/15:0;
+      const targetFog=phase<70?0:phase<85?(phase-70)/15:phase<105?1:1-(phase-105)/15;
+      wetness+=(targetRain-wetness)*Math.min(1,dt*.5);fogAmount+=(targetFog-fogAmount)*Math.min(1,dt*.5);
+      scene.fog.near=190-150*fogAmount;scene.fog.far=420-270*fogAmount;
+    }
+    if(rain){rain.material.opacity=.7*wetness;rain.visible=wetness>.01;if(rain.visible){const positions=rain.geometry.attributes.position;for(let i=0;i<positions.count;i++){let y=positions.getY(i)-dt*15;positions.setY(i,y<0?35:y)}positions.needsUpdate=true;}}
+    road.material.roughness=.95-wetness*.28;
     markings.forEach(g=>{g.position.z+=motion;if(g.position.z>45)g.position.z-=408;if(g.position.z< -363)g.position.z+=408});
     roadside.forEach(g=>{g.position.z+=motion;if(g.position.z>40)g.position.z-=416;if(g.position.z< -376)g.position.z+=416});
     wheels.forEach(w=>w.rotation.x-=speed*.012);
