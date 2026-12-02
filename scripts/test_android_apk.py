@@ -18,23 +18,26 @@ def usable(node):
     x1,y1,x2,y2=map(int,match.groups())
     return x2>x1 and y2>y1
 
-def find_text(needle, seconds=60):
+def scroll_down(root):
+    screen = root.find('node') if root is not None else None
+    m = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', screen.get('bounds', '') if screen is not None else '')
+    if not m: raise RuntimeError('Could not determine screen orientation')
+    x1,y1,x2,y2=map(int,m.groups())
+    w,h=x2-x1,y2-y1
+    if w <= h: raise RuntimeError('Expected landscape orientation')
+    adb('shell','input','swipe',str(x1+int(w*.8)),str(y1+int(h*.85)),str(x1+int(w*.8)),str(y1+int(h*.25)),'450')
+
+def find_text(needle, seconds=60, scroll=False):
     end = time.monotonic() + seconds
+    root = None
     while time.monotonic() < end:
         root = hierarchy()
         if root is not None:
-            parents = {child: parent for parent in root.iter() for child in parent}
             for node in root.iter('node'):
                 content = (node.get('text', '') + ' ' + node.get('content-desc', '')).casefold()
-                if needle.casefold() not in content: continue
-                if usable(node): return node
-                # WebView sometimes exposes text in a zero-size child of the actual button.
-                parent = parents.get(node)
-                for _ in range(3):
-                    if parent is None: break
-                    if parent.get('clickable') == 'true' and usable(parent): return parent
-                    parent = parents.get(parent)
-        time.sleep(2)
+                if needle.casefold() in content and usable(node): return node
+            if scroll: scroll_down(root)
+        time.sleep(1)
     visible = []
     if root is not None:
         visible = [(n.get('text', '') + ' ' + n.get('content-desc', '')).strip()[:70] for n in root.iter('node') if usable(n) and (n.get('text') or n.get('content-desc'))]
@@ -52,18 +55,8 @@ def main():
     adb('install','-r','downloads/FAIZAN-TRUCK-debug.apk')
     adb('logcat','-c')
     adb('shell','am','start','-n', PACKAGE + '/.MainActivity')
-    tap(find_text('START YOUR JOURNEY'))
-    find_text('PLAN YOUR JOURNEY')
-    # On phones the delivery form sits below the map; scroll it into view first.
-    root = hierarchy()
-    bounds = root.find('node').get('bounds', '') if root is not None and root.find('node') is not None else ''
-    m = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', bounds)
-    if not m: raise RuntimeError('Could not determine screen orientation')
-    x1,y1,x2,y2=map(int,m.groups())
-    w,h=x2-x1,y2-y1
-    if w <= h: raise RuntimeError('Expected landscape orientation')
-    for _ in range(2): adb('shell','input','swipe',str(x1+w//2),str(y1+int(h*.80)),str(x1+w//2),str(y1+int(h*.25)),'450')
-    tap(find_text('START DELIVERY'))
+    tap(find_text('START YOUR JOURNEY', scroll=True))
+    tap(find_text('START DELIVERY', scroll=True))
     tap(find_text('START ENGINE'))
     find_text('STOP ENGINE')
     find_text('CURRENT DELIVERY')
