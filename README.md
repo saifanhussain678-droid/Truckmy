@@ -1,6 +1,6 @@
 # FAIZAN TRUCK — Truck Simulator India
 
-A playable browser prototype and starter architecture for an Indian truck simulator. The original request describes a commercial-scale game; this repository is a deliberately scoped vertical slice, **not** a finished 4K/ray-traced simulator. It has a branded home screen, schematic route planner covering Indian states and union territories, garage paint selection, settings, local guest profile and a small Three.js driving scene.
+A playable browser prototype and starter architecture for an Indian truck simulator. The original request describes a commercial-scale game; this repository is a deliberately scoped vertical slice, **not** a finished 4K/ray-traced simulator. It has a branded home screen, schematic route planner covering Indian states and union territories, garage paint selection, settings, local guest profile and a small Three.js driving scene with a procedural decorated truck, traffic, roadside dhabas, signs and hills.
 
 ## Run
 
@@ -15,11 +15,15 @@ Open the URL shown in the terminal. `npm run build` makes a production web build
 
 ## Play
 
-1. Select **Start your journey**. Choose origin, destination and cargo; estimates are illustrative and the map is schematic, not a navigable geographic map.
-2. Start delivery. Use W/Up to accelerate, S/Down to brake, A/D or arrow keys to steer, and C to switch camera. The home screen has a truck controls guide. In the driving screen, drag the on-screen steering wheel left or right and release it to center; on-screen pedals and steering buttons also support mouse and touch. Drive until progress reaches 100%; distances are time-compressed. Avoid the traffic. Exit abandons the delivery.
+1. The home driver hub shows local progress and shortcuts to jobs, garage, profile, controls, settings and account information. Select **Start your journey**. Choose origin, destination and cargo; estimates are illustrative and the map is schematic, not a navigable geographic map.
+2. Start delivery. Start the engine with the on-screen START ENGINE button or E. Use W/Up to accelerate, S/Down to brake, A/D or arrow keys to steer, C to switch camera, and H or the horn button for the horn. Choose steering wheel, arrow buttons, steering slider or wheel plus arrows in the home screen controls guide or Settings → Controls. You can also switch modes from the in-drive control panel; choices save on this device. Drag the wheel or slider and release to center, or hold the arrow buttons. On-screen pedals support mouse and touch. Keyboard steering remains available in every mode. Drive until progress reaches 100%; distances are time-compressed. Avoid the traffic. Exit abandons the delivery.
 3. Delivery payout, XP, distance, paint, name and settings save in browser `localStorage`. Reset via Driver Profile. Clearing browser data clears this save.
 
-The other two garage vehicles are visual catalog entries; the drivable prototype uses one procedural truck. Audio volume is a reserved setting, not functional audio. Camera supports chase and hood. Dynamic weather currently controls fog. Map markers are illustrative and not state boundaries. The game art is generated promotional artwork; the drive scene is a lightweight procedural 3D prototype. There is no backend, email login, password handling, cloud sync, realistic physics, real road network or ray tracing in this version.
+## Settings
+
+The settings screen offers graphics quality (render resolution and antialiasing), brightness, daytime haze, traffic and density; wheel/arrow/slider steering, sensitivity, inversion, pedal-panel side and speed units; master/engine/horn/effects volume; chase or hood camera, field of view and chase distance; and collision assist. Settings apply on the next delivery and save locally. Reset Settings restores only preferences; it does not erase career progress. Audio is synthesized, not recorded; features such as traffic rules, weather cycles and fuel stations are not implemented.
+
+The other two garage vehicles are visual catalog entries; the drivable prototype uses one procedural truck. The audio slider controls synthesized engine start, idle, acceleration, horn, braking and collision sounds. These are procedural approximations, not real truck recordings. Audio requires a user gesture; pause mutes it, and exit releases it. Camera supports chase and hood. Driving takes place in daytime; the daytime haze setting controls distance fog. Map markers are illustrative and not state boundaries. The garage artwork is an AI-generated concept image, and the drive scene uses an original procedural 3D truck inspired by that image, not the image itself as a 3D asset. The drive scene is a lightweight procedural 3D prototype, not photorealistic or based on a real road network. The improved browser scene is not included in the previously published debug APK unless that APK is rebuilt. There is no backend, email login, password handling, cloud sync, realistic physics, real road network or ray tracing in this version.
 
 ## Project layout
 
@@ -71,3 +75,7 @@ cd android
 ```
 
 The output is `android/app/build/outputs/apk/debug/app-debug.apk`. It is a debug-signed build of the web prototype, not a Play Store release; it has not been tested on all Android devices. A GitHub Actions workflow can build the same APK as a downloadable artifact. The original prototype limitations still apply.
+
+## Unity starter kit
+
+See [`unity-starter/README.md`](unity-starter/README.md) for C# vehicle, map/job, HUD and optional Supabase account/cloud-save scaffolding, scene wiring, architecture and limitations. It is separate from the playable browser/Android prototype and is not a complete Unity game.
