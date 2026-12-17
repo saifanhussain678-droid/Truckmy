@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152330">
+  <title>FAIZAN TRUCK — Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="home" aria-label="FAIZAN TRUCK home screen">
+    <div class="screen">
+      <img class="art" src="home-ui-concept.png" alt="FAIZAN TRUCK European truck simulator home screen, with a truck on a mountain road">
+      <button class="hotspot play" id="open-route" aria-label="Choose route"></button>
+      <button class="hotspot garage" id="open-shop" aria-label="Open truck shop"></button>
+      <button class="hotspot settings" data-feature="Settings" aria-label="Settings"></button>
+      <button class="hotspot top-settings" data-feature="Settings" aria-label="Settings"></button>
+      <button id="open-controls" class="control-link" type="button">DRIVING CONTROLS</button><span class="prototype-note">HOME PREVIEW · STATS ARE ILLUSTRATIVE</span>
+      <section class="shop" aria-label="Truck store" hidden>
+        <header class="shop-header">
+          <button type="button" id="back-home" class="back-button" aria-label="Back to home">← HOME</button>
+          <div><span class="shop-kicker">FAIZAN TRUCK</span><h1>TRUCK STORE</h1></div>
+          <span class="shop-status">COIN SYSTEM COMING LATER</span>
+        </header>
+        <div class="store-layout">
+          <nav class="store-list" aria-label="Choose truck to view" id="truck-list"></nav>
+          <div class="store-feature">
+            <div class="store-visual" id="store-visual"></div>
+            <div class="store-feature-title"><div><span class="shop-kicker" id="truck-number"></span><h2 id="truck-name"></h2></div><button id="interior-toggle" type="button">VIEW INTERIOR CONCEPT</button></div>
+            <p class="visual-note" id="visual-note"></p>
+          </div>
+          <aside class="store-stats" aria-label="Truck stats">
+            <h2>TRUCK STATS</h2>
+            <div class="stat-row"><span>TOP SPEED · PLANNED</span><strong id="truck-speed"></strong></div>
+            <div class="stat-row"><span>FUEL CAPACITY</span><strong>To be set</strong></div>
+            <div class="stat-row"><span>MILEAGE</span><strong>To be set</strong></div>
+            <div class="stat-row"><span>PROTECTION</span><strong>To be set</strong></div>
+            <div class="stat-row"><span>HANDLING</span><strong>To be set</strong></div>
+            <div class="shop-action" id="truck-action"></div>
+            <p class="store-disclaimer">Buying aur coins baad mein. Yeh trucks abhi images hain, driveable models nahi.</p>
+          </aside>
+        </div>
+      </section>
+      <section class="route-screen" aria-label="Route selection" hidden>
+        <header class="shop-header"><button type="button" id="back-route" class="back-button">← HOME</button><div><span class="shop-kicker">FAIZAN TRUCK</span><h1>ROUTE SELECTION</h1></div><span class="shop-status">PLANNING PREVIEW</span></header>
+        <div class="route-layout"><div class="map-preview"><img src="indian-route-map-concept.png" alt="Illustrative Indian map concept showing a Delhi to Punjab example"><span>DESIGN EXAMPLE ONLY · NOT A LIVE OR ACCURATE ROAD MAP</span></div>
+        <form class="route-form" id="route-form"><h2>DELIVERY JOB</h2><label>FROM<select id="route-from" required></select></label><label>TO<select id="route-to" required></select></label><p id="route-summary" aria-live="polite"></p><p class="route-footnote">Select do alag states / UTs. Map image sirf example hai; real roads aur gameplay abhi nahi bane.</p><button class="route-start" type="submit">START JOB</button></form></div>
+      </section>
+      <section class="controls-screen" hidden aria-label="Driving controls concept">
+        <header class="shop-header"><button id="back-controls" class="back-button" type="button">← HOME</button><div><span class="shop-kicker">FAIZAN TRUCK</span><h1>DRIVING CONTROLS</h1></div></header>
+        <div class="controls-art"><img src="driving-controls-icons-concept.png" alt="Selected steering wheel, pedals, horn, camera and driving icon concept"><span>DESIGN PREVIEW · CONTROLS NOT PLAYABLE YET</span></div>
+      </section>
+      <div class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title" hidden>
+        <div class="notice-card">
+          <h1 id="notice-title"></h1>
+          <p>Yeh feature abhi tayyar nahi hai.</p>
+          <button class="close" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+    <p class="rotate-message">Best view ke liye phone horizontal ghumao.</p>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
