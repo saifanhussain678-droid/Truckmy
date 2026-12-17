@@ -13,9 +13,9 @@ test('shop trucks have ascending prices and 20 km/h increments', () => {
     assert.ok(trucks[i].price > trucks[i-1].price);
   }
 });
-test('published images exist, while unfinished truck is explicitly pending', () => {
+test('all published truck images exist', () => {
   for (const t of trucks) if (t.image) assert.ok(existsSync(t.image), t.image);
-  assert.equal(trucks.filter(t => t.image === null).length, 1);
-  assert.equal(trucks[2].image, null);
+  assert.equal(trucks.filter(t => t.image === null).length, 0);
+  assert.ok(trucks[2].image);
   assert.ok(trucks[3].image && trucks[4].image);
 });

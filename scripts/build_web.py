@@ -7,10 +7,11 @@ root=Path(__file__).resolve().parent.parent
 out=root/'www'
 if out.exists(): shutil.rmtree(out)
 out.mkdir()
-for f in ('index.html','style.css','app.js','routes.js','trucks.js'):
+for f in ('index.html','style.css','app.js','routes.js','trucks.js','firebase-config.js','drive.js','admin.html','admin.js'):
     text=(root/f).read_text(encoding='utf-8')
     # All bundled artwork uses WebP; the source files remain untouched.
     (out/f).write_text(text.replace('.png','.webp'),encoding='utf-8')
+shutil.copytree(root/'vendor',out/'vendor')
 images=[root/'home-ui-concept.png',root/'indian-route-map-concept.png',root/'driving-controls-icons-concept.png',root/'truck-designs/01-long-haul.png']
 images.extend(sorted((root/'interior-options').glob('*.png')))
 images.extend(root/p for p in ('assets/trucks/04-dump-tractor.png','assets/trucks/05-refrigerated-tractor.png'))

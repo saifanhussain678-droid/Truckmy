@@ -11,6 +11,7 @@
   <main class="home" aria-label="FAIZAN TRUCK home screen">
     <div class="screen">
       <img class="art" src="home-ui-concept.png" alt="FAIZAN TRUCK European truck simulator home screen, with a truck on a mountain road">
+      <button class="account-entry" id="open-account" type="button">ACCOUNT</button>
       <button class="hotspot play" id="open-route" aria-label="Choose route"></button>
       <button class="hotspot garage" id="open-shop" aria-label="Open truck shop"></button>
       <button class="hotspot settings" data-feature="Settings" aria-label="Settings"></button>
@@ -37,18 +38,47 @@
             <div class="stat-row"><span>PROTECTION</span><strong>To be set</strong></div>
             <div class="stat-row"><span>HANDLING</span><strong>To be set</strong></div>
             <div class="shop-action" id="truck-action"></div>
-            <p class="store-disclaimer">Buying aur coins baad mein. Yeh trucks abhi images hain, driveable models nahi.</p>
+            <p class="store-disclaimer">Online purchase needs a configured Firebase account. Vehicles are concept images; test drive uses a generic truck.</p>
           </aside>
         </div>
       </section>
       <section class="route-screen" aria-label="Route selection" hidden>
         <header class="shop-header"><button type="button" id="back-route" class="back-button">← HOME</button><div><span class="shop-kicker">FAIZAN TRUCK</span><h1>ROUTE SELECTION</h1></div><span class="shop-status">PLANNING PREVIEW</span></header>
         <div class="route-layout"><div class="map-preview"><img src="indian-route-map-concept.png" alt="Illustrative Indian map concept showing a Delhi to Punjab example"><span>DESIGN EXAMPLE ONLY · NOT A LIVE OR ACCURATE ROAD MAP</span></div>
-        <form class="route-form" id="route-form"><h2>DELIVERY JOB</h2><label>FROM<select id="route-from" required></select></label><label>TO<select id="route-to" required></select></label><p id="route-summary" aria-live="polite"></p><p class="route-footnote">Select do alag states / UTs. Map image sirf example hai; real roads aur gameplay abhi nahi bane.</p><button class="route-start" type="submit">START JOB</button></form></div>
+        <form class="route-form" id="route-form"><h2>DELIVERY JOB</h2><label>FROM<select id="route-from" required></select></label><label>TO<select id="route-to" required></select></label><p id="route-summary" aria-live="polite"></p><p class="route-footnote">Select do alag states / UTs. Map image sirf example hai; next screen ek simple test drive hai, real road nahi.</p><button class="route-start" type="submit">START JOB</button></form></div>
       </section>
       <section class="controls-screen" hidden aria-label="Driving controls concept">
         <header class="shop-header"><button id="back-controls" class="back-button" type="button">← HOME</button><div><span class="shop-kicker">FAIZAN TRUCK</span><h1>DRIVING CONTROLS</h1></div></header>
         <div class="controls-art"><img src="driving-controls-icons-concept.png" alt="Selected steering wheel, pedals, horn, camera and driving icon concept"><span>DESIGN PREVIEW · CONTROLS NOT PLAYABLE YET</span></div>
+      </section>
+      <section class="drive-screen" hidden aria-label="Test drive">
+        <canvas id="drive-canvas" aria-label="Simplified driving test"></canvas>
+        <div class="drive-header"><button id="drive-exit" aria-label="Exit drive">←</button><span id="drive-route-label"></span><span>TEST DRIVE · APPROXIMATE ROAD</span></div>
+        <div class="drive-readout"><strong id="speed-value">0</strong><span>km/h</span><small id="drive-status">ENGINE OFF</small></div>
+        <div class="drive-icons" aria-label="Driving controls">
+          <button id="drive-wheel" class="wheel-icon" aria-label="Steering wheel: drag left or right">◉</button>
+          <button id="drive-brake" class="pedal brake" aria-label="Brake">▥<small>BRAKE</small></button>
+          <button id="drive-gas" class="pedal gas" aria-label="Accelerate">▥<small>GAS</small></button>
+          <button id="drive-engine" class="icon engine" aria-label="Start or stop engine">⏻</button>
+          <button id="drive-camera" class="icon camera" aria-label="Change camera">📷</button>
+          <button id="drive-horn" class="icon horn" aria-label="Horn">♪</button>
+          <button id="drive-gear" class="icon gear" aria-label="Change gear">D</button>
+          <button id="drive-left" class="icon left" aria-label="Steer left">◀</button>
+          <button id="drive-right" class="icon right" aria-label="Steer right">▶</button>
+        </div>
+      </section>
+      <section class="account-screen" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <div class="account-card"><span class="shop-kicker">FAIZAN TRUCK</span><h1 id="account-title">CREATE ACCOUNT</h1>
+          <p id="account-message" role="status">Checking account service…</p>
+          <form id="account-form"><label id="name-label">Full name<input name="fullName" type="text" autocomplete="name" maxlength="100" required></label>
+            <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <label id="confirm-label">Confirm password<input name="confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+            <button id="account-submit" type="submit" disabled>REGISTER</button>
+          </form>
+          <button id="account-switch" type="button">Already have an account? Log in</button><button id="account-signout" type="button" hidden>LOG OUT</button><button id="guest-enter" type="button">CONTINUE PREVIEW AS GUEST</button>
+          <small>Account needs configured Firebase. Guest preview does not sync coins or trucks.</small>
+        </div>
       </section>
       <div class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title" hidden>
         <div class="notice-card">
